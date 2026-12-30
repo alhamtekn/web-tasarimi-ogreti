@@ -5,7 +5,8 @@ const kacis = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const zengin = s => s.replace(/\[\[([\s\S]*?)\]\]/g, (_, k) => "<code>" + kacis(k) + "</code>");
 const karistir = d => { d = d.slice(); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; };
 const oge = (etiket, sinif, ic) => { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (ic !== undefined) e.innerHTML = ic; return e; };
-const HUE = { http: 175, html: 40, form: 355, css: 250, js: 85, jsdil: 125, tasarim: 320 };
+const HUE = { http: 175, html: 40, form: 355, css: 250, js: 85, jsdil: 125, tasarim: 320, final40: 20, cikmis303: 200, cikmis304: 280 };
+const DERS = KONULAR.filter(k => !k.tek);
 KONULAR.forEach(k => k.sorular.forEach((s, i) => { s.id = k.id + "-" + (i + 1); s.konu = k; }));
 
 /* ---------- kayıt ---------- */
@@ -227,11 +228,12 @@ function metinBlok(s) { const m = oge("div", "metin", zengin(s)); m.querySelecto
 
 function konuSayfasi(k, sekme) {
   document.title = k.ad + " · Web Tasarımı";
-  const S = [["", "Konu"], ...(k.gorevler.length ? [["kodla", "Kodla"]] : []), ["test", "Test"]];
-  if (!S.some(s => s[0] === sekme)) sekme = "";
+  const S = k.tek ? [["test", "Test"]] : [["", "Konu"], ...(k.gorevler.length ? [["kodla", "Kodla"]] : []), ["test", "Test"]];
+  if (!S.some(s => s[0] === sekme)) sekme = S[0][0];
   ana.append(oge("header", "konu-bas", `<span class="et">${kacis(k.etiket)}</span><h1>${k.ad}</h1><p>${k.ozet}</p>`));
   ana.append(oge("nav", "sekme", S.map(([y, a]) => `<a href="#${k.id}${y ? "/" + y : ""}" ${y === sekme ? 'aria-current="page"' : ""}>${a}</a>`).join("")));
   $(".sekme", ana).setAttribute("aria-label", "Konu bölümleri");
+  if (k.tek) { $(".sekme", ana).remove(); ana.append(oge("p", "not", k.giris)); }
   if (sekme === "kodla") return kodSekmesi(k);
   if (sekme === "test") return testSekmesi(k);
   k.bolumler.forEach(b => {
@@ -280,7 +282,7 @@ function testSekmesi(k) {
     kap.append(a);
     const L = suz ? k.sorular.filter(s => kayit.test[s.id] && !kayit.test[s.id].dogru) : k.sorular;
     if (!L.length) kap.append(oge("p", "", "Yanlış cevabın yok."));
-    L.forEach(s => kap.append(soruKart(s, k.sorular.indexOf(s) + 1, say)));
+    L.forEach(s => kap.append(soruKart(s, s.n || k.sorular.indexOf(s) + 1, say)));
   }
   doldur();
 }
@@ -295,7 +297,7 @@ function soruKart(s, no, degisti) {
     ac.className = "acik " + (d ? "d" : "y"); ac.innerHTML = `<b>${d ? "Doğru." : "Yanlış."}</b> ${s.y && !d ? "Cevap: " + dogruMetin(s) + ". " : ""}${zengin(s.a)}`;
   };
   if (s.y) { const y = oge("form", "yaz", `<input aria-label="Cevabın" placeholder="Cevabın" autocomplete="off" autocapitalize="off"><button class="dugme">Cevapla</button>`); y.onsubmit = e => { e.preventDefault(); const v = $("input", y).value; if (v.trim()) cevapla(v, true); }; f.append(y); if (eski && !eski.tekrar) $("input", y).value = eski.c; }
-  else karistir(s.o.map((o, i) => [o, i])).forEach(([o, i], j) => { const b = oge("button", "sik", `<b>${"ABCD"[j]}</b><span>${zengin(o)}</span>`); b.type = "button"; b.dataset.i = i; b.onclick = () => cevapla(i, true); f.append(b); });
+  else (s.konu.sabit ? x => x : karistir)(s.o.map((o, i) => [o, i])).forEach(([o, i], j) => { const b = oge("button", "sik", `<b>${(s.h || "ABCD")[j]}</b><span>${zengin(o)}</span>`); b.type = "button"; b.dataset.i = i; b.onclick = () => cevapla(i, true); f.append(b); });
   f.append(ac);
   if (eski && !eski.tekrar) cevapla(eski.c, false); else if (eski) delete eski.tekrar;
   return f;
@@ -303,8 +305,8 @@ function soruKart(s, no, degisti) {
 
 function denemeSayfasi() {
   document.title = "Karışık deneme · Web Tasarımı";
-  let sec = KONULAR.flatMap(k => karistir(k.sorular).slice(0, 2));
-  sec = karistir(sec.concat(karistir(KONULAR.flatMap(k => k.sorular).filter(s => !sec.includes(s))).slice(0, 20 - sec.length)));
+  let sec = DERS.flatMap(k => karistir(k.sorular).slice(0, 2));
+  sec = karistir(sec.concat(karistir(DERS.flatMap(k => k.sorular).filter(s => !sec.includes(s))).slice(0, 20 - sec.length)));
   ana.append(oge("header", "konu-bas", `<h1>Karışık deneme</h1><p>20 soru, her konudan en az 2. Cevaplar sonda açıklanır; süre sınırı yok.</p>`));
   const f = oge("form"); ana.append(f);
   sec.forEach((s, i) => {
@@ -323,7 +325,7 @@ function denemeSayfasi() {
     kayit.deneme = n; sakla(); ana.textContent = "";
     ana.append(oge("header", "konu-bas", `<h1>Deneme sonucu</h1><div class="puan">${n} / 20</div><p>${20 - n - bos} yanlış, ${bos} boş</p>`));
     const g = oge("div", "dagilim");
-    KONULAR.forEach(k => { const t = sec.filter(s => s.konu === k).length, m = sec.filter((s, i) => s.konu === k && d[i]).length; const r = oge("div", "r", `<a href="#${k.id}">${k.ad}</a><div class="cubuk"><i style="width:${100 * m / t}%"></i></div><span>${m}/${t}</span>`); r.style.setProperty("--h", HUE[k.id]); g.append(r); });
+    DERS.forEach(k => { const t = sec.filter(s => s.konu === k).length, m = sec.filter((s, i) => s.konu === k && d[i]).length; const r = oge("div", "r", `<a href="#${k.id}">${k.ad}</a><div class="cubuk"><i style="width:${100 * m / t}%"></i></div><span>${m}/${t}</span>`); r.style.setProperty("--h", HUE[k.id]); g.append(r); });
     ana.append(g);
     const y = oge("button", "dugme ana", "Yeni deneme"); y.type = "button"; y.onclick = ciz; const ar = oge("div", "arac"); ar.append(y); ana.append(ar);
     sec.forEach((s, i) => { const q = oge("fieldset", "soru", soruBas(s, i + 1)); const cevap = c[i] === null ? "Boş bıraktın." : d[i] ? "" : "Senin cevabın: " + (s.y ? "<code>" + kacis(c[i]) + "</code>" : zengin(s.o[c[i]])) + "."; q.append(oge("div", "acik " + (d[i] ? "d" : "y"), `<b>${d[i] ? "Doğru" : c[i] === null ? "Boş" : "Yanlış"}.</b> ${cevap} Doğru cevap: ${dogruMetin(s)}<br>${zengin(s.a)}`)); ana.append(q); });
