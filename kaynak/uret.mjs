@@ -4,7 +4,7 @@ const d = new URL(".", import.meta.url), al = f => oku(new URL(f, d), "utf8");
 // Satır içi script'i erken kapatacak dizileri kaçır.
 const kacir = s => s.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
 function uret(hedef, ekler) {
-  const kod = kacir([...["veri-1.js", "veri-2.js", "veri-3.js"], ...ekler, "uygulama.js"].map(al).join("\n"));
+  const kod = kacir([...["veri-1.js", "veri-2.js", "veri-3.js", "veri-4.js"], ...ekler, "uygulama.js"].map(al).join("\n"));
   const html = al("sablon.html").replace("/*STIL*/", () => al("stil.css")).replace("/*KOD*/", () => kod);
   yaz(new URL("../" + hedef, d), html);
   console.log(hedef, html.length, "karakter");

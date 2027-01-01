@@ -15,5 +15,7 @@ node kaynak/uret.mjs
 ```
 
 - `kaynak/veri-1.js`, `kaynak/veri-2.js`: konular, görevler, sorular
+- `kaynak/veri-3.js`: final tarzı 40 kısa soru
+- `kaynak/veri-4.js`: final biçiminde 3 test (60 soru; konu anlatımı, çözüm, şık gerekçeleri)
 - `kaynak/uygulama.js`: arayüz, kod çalıştırma ve denetim
 - `kaynak/stil.css`, `kaynak/sablon.html`
